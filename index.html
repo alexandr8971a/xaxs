@@ -3,65 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff4f7">
-  <title>Установка VK</title>
+  <meta name="theme-color" content="#fff1f5">
+  <title>Подарить поцелуй</title>
   <style>
-    :root {
-      color-scheme: light;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #fff4f7;
-      color: #30252a;
-    }
+    :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #38252d; background: #fff1f5; }
     * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: radial-gradient(circle at 50% 38%, #ffffff 0, #fff8fa 38%, #ffe9f0 100%);
-    }
-    main {
-      width: min(100%, 420px);
-      padding: 42px 26px;
-      text-align: center;
-      background: rgba(255, 255, 255, .84);
-      border: 1px solid rgba(220, 90, 130, .12);
-      border-radius: 28px;
-      box-shadow: 0 18px 55px rgba(125, 47, 75, .12);
-    }
-    .heart { font-size: 42px; line-height: 1; }
-    h1 { margin: 20px 0 10px; font-size: clamp(26px, 7vw, 34px); letter-spacing: -.04em; }
-    p { margin: 0 0 28px; color: #75666c; font-size: 16px; line-height: 1.5; }
-    .install {
-      display: inline-flex;
-      min-height: 58px;
-      align-items: center;
-      justify-content: center;
-      padding: 0 30px;
-      border-radius: 18px;
-      background: #e73570;
-      color: #fff;
-      font-size: 19px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 9px 22px rgba(231, 53, 112, .26);
-      transition: transform .15s ease, background .15s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .install:hover { background: #d92b64; transform: translateY(-1px); }
-    .install:active { transform: translateY(1px); }
-    .install:focus-visible { outline: 3px solid #8b1942; outline-offset: 4px; }
-    .hint { margin: 22px 0 0; font-size: 13px; color: #94858b; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 38%, #fff 0, #fff8fa 40%, #ffe5ed 100%); }
+    main { width: min(100%, 430px); padding: 42px 26px; text-align: center; background: rgba(255,255,255,.88); border: 1px solid #f4dce4; border-radius: 28px; box-shadow: 0 18px 55px #7d2f4b1f; }
+    .mark { font-size: 48px; line-height: 1; }
+    h1 { margin: 18px 0 8px; font-size: clamp(27px, 7vw, 35px); letter-spacing: -.04em; }
+    p { margin: 0; color: #806d75; font-size: 16px; line-height: 1.5; }
+    .kiss { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 66px; margin: 28px 0 14px; padding: 0 32px; border: 0; border-radius: 20px; background: #e73570; color: #fff; font: inherit; font-size: 21px; font-weight: 750; cursor: pointer; box-shadow: 0 10px 24px #e7357040; transition: transform .14s ease, background .14s ease; -webkit-tap-highlight-color: transparent; }
+    .kiss:hover { background: #d82b64; transform: translateY(-2px); }
+    .kiss:active { transform: scale(.97); }
+    .kiss:focus-visible, a:focus-visible { outline: 3px solid #842448; outline-offset: 4px; }
+    #count { min-height: 24px; color: #806d75; }
+    nav { margin-top: 25px; }
+    a { color: #bb2859; font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   </style>
 </head>
 <body>
   <main>
-    <div class="heart" aria-hidden="true">💗</div>
-    <h1>Установка VK</h1>
-    <p>Нажми на кнопку на iPhone, чтобы перейти к установке.</p>
-    <a class="install" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2Falexandr8971a%2Fxaxs%2Fmain%2Fmanifest-vk.plist">в 1 день ❤️</a>
-    <p class="hint">Открой эту страницу в Safari на iPhone.</p>
+    <div class="mark" aria-hidden="true">💋</div>
+    <h1>Тебе поцелуй</h1>
+    <p>Нажми на кнопку, чтобы отправить поцелуй 😘</p>
+    <button class="kiss" id="kissButton" type="button">Поцеловать <span aria-hidden="true">😘</span></button>
+    <p id="count" aria-live="polite">Поцелуев: 0</p>
+    <nav><a href="stats.html">Посмотреть диаграмму</a></nav>
   </main>
+  <script>
+    const STORAGE_KEY = 'xaxs_kiss_counter_v1';
+    const countLabel = document.getElementById('count');
+    function readStats() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { total: 0, days: {} }; }
+      catch { return { total: 0, days: {} }; }
+    }
+    function showCount() { countLabel.textContent = `Поцелуев: ${readStats().total || 0}`; }
+    document.getElementById('kissButton').addEventListener('click', () => {
+      const data = readStats();
+      const today = new Date();
+      const dayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      data.total = (Number(data.total) || 0) + 1;
+      data.days[dayKey] = (Number(data.days[dayKey]) || 0) + 1;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showCount();
+    });
+    window.addEventListener('storage', showCount);
+    showCount();
+  </script>
 </body>
 </html>
