@@ -49,10 +49,13 @@
     const canvas = document.getElementById('chart');
     const statusEl = document.getElementById('status');
     let currentStats = { total: 0, days: {} };
+    let statsRequestPending = false;
     function requestCounter(action, onData) {
+      if (statsRequestPending) return;
+      statsRequestPending = true;
       const callbackName = `kissCounter_${Date.now()}_${Math.random().toString(36).slice(2)}`;
       const script = document.createElement('script');
-      const cleanup = () => { delete window[callbackName]; script.remove(); };
+      const cleanup = () => { statsRequestPending = false; delete window[callbackName]; script.remove(); };
       const timeout = setTimeout(() => { cleanup(); statusEl.textContent = 'Не удалось подключиться к счётчику.'; }, 15000);
       window[callbackName] = data => { clearTimeout(timeout); cleanup(); onData(data); };
       script.onerror = () => { clearTimeout(timeout); cleanup(); statusEl.textContent = 'Не удалось подключиться к счётчику.'; };
@@ -140,16 +143,21 @@
         ctx.fillText(day.label, x + barW / 2, pad.top + plotH + 12);
       });
     }
+    function refreshStats() {
+      requestCounter('stats', data => {
+        if (data && data.ok) {
+          currentStats = data;
+          statusEl.textContent = `Обновлено в ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}. Автообновление каждые 10 секунд.`;
+          draw();
+        } else {
+          statusEl.textContent = 'Не удалось загрузить статистику. Проверьте настройки Apps Script.';
+        }
+      });
+    }
     window.addEventListener('resize', draw);
-    requestCounter('stats', data => {
-      if (data && data.ok) {
-        currentStats = data;
-        statusEl.textContent = 'Статистика обновляется при открытии страницы.';
-        draw();
-      } else {
-        statusEl.textContent = 'Не удалось загрузить статистику. Проверьте настройки Apps Script.';
-      }
-    });
+    refreshStats();
+    window.setInterval(() => { if (!document.hidden) refreshStats(); }, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStats(); });
     draw();
   </script>
 </body>
