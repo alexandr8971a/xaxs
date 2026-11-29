@@ -21,6 +21,10 @@
     h2 { margin: 0 0 14px; font-size: 18px; }
     canvas { display: block; width: 100%; height: 300px; }
     .note { margin: 16px 0 0; color: #94858b; font-size: 13px; line-height: 1.5; text-align: center; }
+    .reset-row { margin-top: 18px; text-align: center; }
+    .reset { padding: 10px 16px; border: 1px solid #efd4de; border-radius: 12px; background: #fff; color: #9b3155; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .reset:hover { background: #fff1f5; }
+    .reset:focus-visible { outline: 3px solid #842448; outline-offset: 3px; }
     nav { margin-top: 24px; text-align: center; }
     a { color: #bb2859; font-weight: 650; text-underline-offset: 4px; }
   </style>
@@ -40,6 +44,7 @@
       <h2>За последние 7 дней</h2>
       <canvas id="chart" role="img" aria-label="Столбчатая диаграмма количества поцелуев по дням"></canvas>
     </section>
+    <div class="reset-row"><button class="reset" id="resetButton" type="button">Обнулить счётчик</button></div>
     <p class="note">Данные хранятся в браузере. Они не объединяются с данными других посетителей сайта.</p>
     <nav><a href="index.html">← Вернуться и отправить поцелуй</a></nav>
   </main>
@@ -108,6 +113,12 @@
     window.addEventListener('storage', draw);
     window.addEventListener('resize', draw);
     window.addEventListener('pageshow', draw);
+    document.getElementById('resetButton').addEventListener('click', () => {
+      if (confirm('Обнулить счётчик поцелуев в этом браузере?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        draw();
+      }
+    });
     draw();
   </script>
 </body>
