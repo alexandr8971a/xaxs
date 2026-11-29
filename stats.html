@@ -59,13 +59,38 @@
       script.src = `${COUNTER_API_URL}?action=${encodeURIComponent(action)}&callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
       document.head.appendChild(script);
     }
+    function normalizeDateKey(rawKey) {
+      const value = String(rawKey ?? '').trim();
+      const iso = value.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
+
+      // Google Sheets may return a Date object string instead of the original ISO text.
+      const dateString = value.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+      const months = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+      if (dateString && months[dateString[1]]) {
+        return `${dateString[3]}-${months[dateString[1]]}-${dateString[2].padStart(2, '0')}`;
+      }
+
+      // Also accept common spreadsheet display formats such as 30.11.2026.
+      const dotted = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (dotted) return `${dotted[3]}-${dotted[2].padStart(2, '0')}-${dotted[1].padStart(2, '0')}`;
+
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return null;
+      return [parsed.getUTCFullYear(), String(parsed.getUTCMonth() + 1).padStart(2, '0'), String(parsed.getUTCDate()).padStart(2, '0')].join('-');
+    }
     function lastSevenDays(data) {
+      const countsByDay = {};
+      Object.entries(data.days || {}).forEach(([rawKey, rawCount]) => {
+        const key = normalizeDateKey(rawKey);
+        if (key) countsByDay[key] = (countsByDay[key] || 0) + (Number(rawCount) || 0);
+      });
       const result = [];
       for (let offset = 6; offset >= 0; offset--) {
         const now = new Date();
         const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - offset));
         const key = date.toISOString().slice(0, 10);
-        result.push({ label: new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(date), value: Number(data.days?.[key]) || 0 });
+        result.push({ label: new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(date), value: countsByDay[key] || 0 });
       }
       return { total: Number(data.total) || 0, days: result };
     }
@@ -100,10 +125,14 @@
         const y = pad.top + plotH - barH;
         if (barH > 0) {
           ctx.fillStyle = '#e73570';
-          ctx.beginPath();
-          const radius = Math.min(8, barW / 2, barH / 2);
-          ctx.roundRect(x, y, barW, barH, radius);
-          ctx.fill();
+          if (typeof ctx.roundRect === 'function') {
+            ctx.beginPath();
+            const radius = Math.min(8, barW / 2, barH / 2);
+            ctx.roundRect(x, y, barW, barH, radius);
+            ctx.fill();
+          } else {
+            ctx.fillRect(x, y, barW, barH);
+          }
           ctx.fillStyle = '#6f3449'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
           ctx.fillText(String(day.value), x + barW / 2, y - 5);
         }
