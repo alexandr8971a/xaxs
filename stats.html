@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff5f7">
+  <meta name="theme-color" content="#9fc6f2">
   <title>Статистика настроения</title>
   <style>
-    :root { color: #352b30; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff5f7; }
+    :root { color: #26384f; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #9fc6f2; }
     * { box-sizing: border-box; }
-    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 30%, #fff 0, #fff9fa 45%, #fce8ed 100%); }
-    main { width: min(100%, 1000px); padding: clamp(18px, 4vw, 34px); background: rgba(255,255,255,.9); border: 1px solid #f1e2e6; border-radius: 28px; box-shadow: 0 20px 60px #59344012; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; background: #9fc6f2 url("math-background.png") center center / cover fixed no-repeat; }
+    main { width: min(100%, 1000px); padding: clamp(18px, 4vw, 34px); background: rgba(255,255,255,.9); border: 1px solid #d9e6f6; border-radius: 28px; box-shadow: 0 20px 60px #263f5b20; }
     .charts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 3vw, 28px); align-items: end; }
     .chart { min-width: 0; display: grid; grid-template-rows: auto minmax(180px, min(52vh, 380px)) auto; gap: 12px; justify-items: center; }
     .count { min-height: 1.3em; color: #69545c; font-size: clamp(14px, 2.8vw, 20px); font-variant-numeric: tabular-nums; }
-    .track { width: min(100%, 108px); height: 100%; display: flex; align-items: end; overflow: hidden; border-radius: 18px; background: #f8edf0; }
-    .bar { width: 100%; height: 0%; border-radius: 18px 18px 8px 8px; background: linear-gradient(180deg, #f08da8, #d8587b); transition: height .45s ease; }
+    .track { width: min(100%, 108px); height: 100%; display: flex; align-items: end; overflow: hidden; border-radius: 18px; background: #e9f1fc; }
+    .bar { width: 100%; height: 0%; border-radius: 18px 18px 8px 8px; background: linear-gradient(180deg, #80b6f2, #4686d3); transition: height .45s ease; }
     .emoji { font-size: clamp(28px, 7vw, 48px); line-height: 1; }
     @media (max-width: 480px) {
       body { padding: 12px; }
