@@ -11,6 +11,7 @@
     body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: #9fc6f2 url("math-background.png") center center / cover fixed no-repeat; }
     main { width: min(100%, 680px); padding: clamp(30px, 7vw, 58px) 24px; text-align: center; background: rgba(255,255,255,.88); border: 1px solid #d9e6f6; border-radius: 30px; box-shadow: 0 20px 60px #263f5b20; }
     h1 { margin: 0 0 34px; font-size: clamp(26px, 6vw, 38px); line-height: 1.2; font-weight: 750; letter-spacing: -.035em; }
+    .encouragement { margin: 0 0 12px; font-size: clamp(22px, 5vw, 30px); color: #26384f; }
     .choices { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: clamp(12px, 3vw, 22px); }
     .choice { position: relative; isolation: isolate; overflow: visible; width: clamp(68px, 16vw, 112px); aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 1px solid #dbe8f7; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px #263f5b12; font: inherit; font-size: clamp(38px, 8vw, 58px); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; -webkit-tap-highlight-color: transparent; }
     .choice:hover { transform: translateY(-4px) scale(1.04); background: #f4f8fe; box-shadow: 0 12px 26px #263f5b20; }
@@ -35,6 +36,7 @@
 </head>
 <body>
   <main>
+    <p class="encouragement"><strong>Ты молодец 😎</strong></p>
     <h1>Жми на настроение и интерес на занятии</h1>
     <div class="choices" aria-label="Выбери настроение">
       <button class="choice" type="button" aria-label="😎" data-emoji="😎">😎</button>
